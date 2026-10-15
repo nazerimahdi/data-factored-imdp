@@ -26,30 +26,30 @@ class Drone4D(DroneDynamics):
         # Authority limit for the control u, both positive and negative
         self.uMin = [-1, -1]
         self.uMax = [1 ,1]
-        self.num_actions = [5, 5]
+        self.num_actions = [3, 3]
 
         v_min = self.v_min
         v_max = self.v_max
 
-        self.partition['boundary'] = np.array([[-20.0, v_min, -20.0, v_min], [20.0, v_max, 20.0, v_max]])
+        self.partition['boundary'] = np.array([[0.0, v_min, 0.0, v_min], [10.0, v_max, 10.0, v_max]])
         self.partition['boundary_jnp'] = jnp.array(self.partition['boundary'])
-        self.partition['number_per_dim'] = np.array([80, 10, 80, 10])
+        self.partition['number_per_dim'] = np.array([30, 30, 30, 30])
 
         self.goal = np.array([
-            [[12.0, v_min, 12.0, v_min], [18.0, v_max, 18.0, v_max]]
+            [[7.0, v_min, 7.0, v_min], [18.0, v_max, 18.0, v_max]]
         ], dtype=float)
 
         self.critical = np.array([
-            # Lower wall with right-side opening
-            [[-20.0, v_min, -7.0, v_min], [8.0, v_max, -4.0, v_max]],
-            # Upper wall with left-side opening
-            [[-8.0, v_min, 4.0, v_min], [20.0, v_max, 7.0, v_max]],
-            # Lower lane obstacle
-            [[-4.0, v_min, -14.0, v_min], [4.0, v_max, -10.0, v_max]],
-            # Upper lane obstacle 
-            [[-4.0, v_min, 10.0, v_min], [4.0, v_max, 14.0, v_max]],
+            # # Lower wall with right-side opening
+            # [[-20.0, v_min, -7.0, v_min], [8.0, v_max, -4.0, v_max]],
+            # # Upper wall with left-side opening
+            # [[-8.0, v_min, 4.0, v_min], [20.0, v_max, 7.0, v_max]],
+            # # Lower lane obstacle
+            # [[-4.0, v_min, -14.0, v_min], [4.0, v_max, -10.0, v_max]],
+            # # Upper lane obstacle 
+            # [[-4.0, v_min, 10.0, v_min], [4.0, v_max, 14.0, v_max]],
         ], dtype=float)
 
-        self.x0 = np.array([-15.0, 0.01, -15.0, 0.01])
+        self.x0 = np.array([0.01, 0.01, 0.01, 0.01])
 
         return
