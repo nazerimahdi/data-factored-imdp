@@ -85,7 +85,7 @@ def _make_counts_kernel(step_fn, noise_sample_fn, num_samples, partition, lipsch
             overlap_all.append(jnp.append(overlap, jnp.sum(leaves)))  # sink upper bound
             valid_all.append(jnp.append(valid, True))          
 
-        overlap_all[0] = overlap_all[0].at[-1].set(jnp.sum(~stays_all))  # dim 0 sink: box leaves the n-d FRS
+        overlap_all[-1] = overlap_all[-1].at[-1].set(jnp.sum(~stays_all))  # last-dim sink: box leaves the n-d FRS
 
         return tuple(inside_all), tuple(overlap_all), tuple(valid_all)
 
@@ -107,7 +107,7 @@ def compute_probability_intervals(args, model, partition, actions) -> list[np.nd
     num_actions = all_actions.shape[1]
     dim = partition.dimension
 
-    num_intervals = num_cells * num_actions * (sum(m for m in actions.max_slice) + 1)
+    num_intervals = num_cells * num_actions * (sum(m + 1 for m in actions.max_slice))
     beta_per_interval = args.pac_beta / num_intervals
     logger.info(f'Union bound over {num_intervals} intervals: per interval beta = {beta_per_interval:.3e}')
     cp_lb, cp_ub = compute_cp_table(args.num_samples, beta_per_interval)
@@ -133,17 +133,23 @@ def compute_probability_intervals(args, model, partition, actions) -> list[np.nd
             action_batch, actions.frs_idx_lb[start:end], rngs,
         ))
 
+        last = dim - 1  # the last dimension holds the joint sink
+        stay_lbs = []
         for d in range(dim):
             # lower: boxes fully inside; upper: boxes overlap the cell
             marginals[d][start:end, :, :, 0] = np.where(valid[d], cp_lb[inside[d]], 0.0)
             upper = np.where(valid[d], cp_ub[overlap[d]], 0.0)
-            if d > 0:
+            if d != last:
                 stay_lb = 1.0 - upper[..., -1:]
                 safe_stay_lb = np.maximum(stay_lb, 1e-12)
                 upper = np.minimum(1.0, upper / safe_stay_lb)
                 upper[..., -1] = 0.0
-                marginals[0][start:end, :, :-1, 0] *= stay_lb
+                stay_lbs.append(stay_lb)
             marginals[d][start:end, :, :, 1] = upper
+
+        # scale the last-dim lower bounds after they are written
+        for stay_lb in stay_lbs:
+            marginals[last][start:end, :, :-1, 0] *= stay_lb
 
     logger.info(f'Probability intervals computed (took {time.time() - t_start:.3f} sec.)')
     return marginals
