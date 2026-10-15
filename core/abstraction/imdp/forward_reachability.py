@@ -101,7 +101,7 @@ class RectangularForward:
 
         for start, end in tqdm(zip(starts, ends), total=len(starts), desc='Forward reachability'):
             batch_size = end - start
-            rng, batch_rng = jax.random.split(rng)  # fresh keys per batch
+            rng, batch_rng = jax.random.split(rng)  # new keys per batch
             rngs = jax.random.split(batch_rng, batch_size * num_actions)
             rngs = rngs.reshape(batch_size, num_actions, 2)  # one key per (cell, action)
             action_batch = jnp.broadcast_to(all_actions, (batch_size, *all_actions.shape[1:]))

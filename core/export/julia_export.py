@@ -91,7 +91,7 @@ def export_odimdp(odimdp, partition, output_dir="julia", model_name="ODIMDP",
     actions = partition.regions['actions']                  # (1 or num_cells, num_actions, action_dim)
     num_actions = int(actions.shape[1] if actions.ndim >= 2 else len(actions))
     action_vars = (num_actions,)
-    state_vars = tuple(n + 1 for n in dims)       # one extra slice per dim for the sink
+    state_vars = (dims[0] + 1,) + dims[1:]        # one extra slice at dim 0 for the sink
     num_choices = num_actions * int(np.prod(dims))  # columns per marginal
 
     logger.info("- Dimension: %d", dim)
@@ -147,7 +147,7 @@ def read_julia_results(julia_dir, dims):
     """Read value_function.bin and policy.bin into row-major arrays (absorbing state last)."""
     julia_dir = Path(julia_dir)
     dims = tuple(int(n) for n in dims)
-    state_vars = tuple(n + 1 for n in dims)  # grid plus one sink slice per dim
+    state_vars = (dims[0] + 1,) + dims[1:]  # grid plus one sink slice at dim 0
 
     values_full = np.fromfile(julia_dir / "value_function.bin", dtype=np.float64)
     values_full = values_full.reshape(state_vars, order="F")

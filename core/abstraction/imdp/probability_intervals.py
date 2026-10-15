@@ -49,6 +49,7 @@ def _make_counts_kernel(step_fn, noise_sample_fn, num_samples, partition, lipsch
         inflation = jnp.dot(jnp.maximum(states - state_min, state_max - states), lipschitz.T)
 
         inside_all, overlap_all, valid_all = [], [], []
+        stays_all = jnp.ones(num_samples, dtype=bool)  # boxes inside the FRS
         for d, m in enumerate(max_slice):
             x_d = next_states[:, d]       # sample centers, shape (num_samples,)
             r_d = inflation[:, d]         # sample half-widths, shape (num_samples,)
@@ -70,19 +71,21 @@ def _make_counts_kernel(step_fn, noise_sample_fn, num_samples, partition, lipsch
             if not wrap[d]:
                 slice_lb = jnp.maximum(slice_lb, boundary_lb[d])
                 slice_ub = jnp.minimum(slice_ub, boundary_ub[d])
-
             slice_center = (slice_lb + slice_ub) / 2
-            slice_half_width = (slice_ub - slice_lb) / 2
+            slice_halfwidth = (slice_ub - slice_lb) / 2
 
             slice_dist = jnp.abs(wrap_diff(x_d - slice_center, period[d], wrap[d]))
-            leaves = jnp.sum(slice_dist + r_d > slice_half_width)
+            leaves = slice_dist + r_d > slice_halfwidth  # per sample
             if wrap[d] and m >= number_per_dim_py[d]:
-                leaves = 0  # slice covers the whole circle: nothing can leave
+                leaves = jnp.zeros_like(leaves)  # slice covers the whole circle
+            stays_all = stays_all & ~leaves
 
             # Append sink state at index m
             inside_all.append(jnp.append(inside, 0))         # sink lower bound always zero
-            overlap_all.append(jnp.append(overlap, leaves))  # sink upper bound
+            overlap_all.append(jnp.append(overlap, jnp.sum(leaves)))  # sink upper bound
             valid_all.append(jnp.append(valid, True))          
+
+        overlap_all[0] = overlap_all[0].at[-1].set(jnp.sum(~stays_all))  # dim 0 sink: box leaves the n-d FRS
 
         return tuple(inside_all), tuple(overlap_all), tuple(valid_all)
 
@@ -104,7 +107,7 @@ def compute_probability_intervals(args, model, partition, actions) -> list[np.nd
     num_actions = all_actions.shape[1]
     dim = partition.dimension
 
-    num_intervals = num_cells * num_actions * sum(m + 1 for m in actions.max_slice)
+    num_intervals = num_cells * num_actions * (sum(m for m in actions.max_slice) + 1)
     beta_per_interval = args.pac_beta / num_intervals
     logger.info(f'Union bound over {num_intervals} intervals: per interval beta = {beta_per_interval:.3e}')
     cp_lb, cp_ub = compute_cp_table(args.num_samples, beta_per_interval)
@@ -114,13 +117,13 @@ def compute_probability_intervals(args, model, partition, actions) -> list[np.nd
                                         partition, lipschitz, actions.max_slice)
     marginals = [np.zeros((num_cells, num_actions, m + 1, 2)) for m in actions.max_slice]
 
-    # fresh samples, independent of the ones that picked the FRS slice (see forward_reachability.py)
+    # new samples independent of the ones that picked the FRS slice (see forward_reachability.py)
     rng = jax.random.fold_in(jax.random.PRNGKey(args.seed), 1)
     starts, ends = create_batches(num_cells, args.batch_size)
 
     for start, end in tqdm(zip(starts, ends), total=len(starts), desc='Probability intervals'):
         batch_size = end - start
-        rng, batch_rng = jax.random.split(rng)  # fresh keys per batch
+        rng, batch_rng = jax.random.split(rng)  # new keys per batch
         rngs = jax.random.split(batch_rng, batch_size * num_actions)
         rngs = rngs.reshape(batch_size, num_actions, 2)  # one key per (cell, action)
         action_batch = jnp.broadcast_to(all_actions, (batch_size, *all_actions.shape[1:]))
@@ -133,7 +136,14 @@ def compute_probability_intervals(args, model, partition, actions) -> list[np.nd
         for d in range(dim):
             # lower: boxes fully inside; upper: boxes overlap the cell
             marginals[d][start:end, :, :, 0] = np.where(valid[d], cp_lb[inside[d]], 0.0)
-            marginals[d][start:end, :, :, 1] = np.where(valid[d], cp_ub[overlap[d]], 0.0)
+            upper = np.where(valid[d], cp_ub[overlap[d]], 0.0)
+            if d > 0:
+                stay_lb = 1.0 - upper[..., -1:]
+                safe_stay_lb = np.maximum(stay_lb, 1e-12)
+                upper = np.minimum(1.0, upper / safe_stay_lb)
+                upper[..., -1] = 0.0
+                marginals[0][start:end, :, :-1, 0] *= stay_lb
+            marginals[d][start:end, :, :, 1] = upper
 
     logger.info(f'Probability intervals computed (took {time.time() - t_start:.3f} sec.)')
     return marginals

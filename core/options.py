@@ -58,7 +58,7 @@ def parse_arguments(argv=None):
                         help="Number of state regions to process per batch when computing probabilty intervals.")
     parser.add_argument('--frs_batch_size', type=_positive_int, default=1000,
                         help="Number of state regions to process per batch when computing forward reachable sets.")
-    parser.add_argument('--num_samples', type=_positive_int, default=10000,
+    parser.add_argument('--num_samples', type=_positive_int, default=5000,
                         help="Number of samples per state-action pair.")
     parser.add_argument('--frs_num_samples', type=_positive_int, default=500,
                         help="Number of samples per state-action pair when computing forward reachable sets.")
