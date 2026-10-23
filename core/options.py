@@ -56,9 +56,9 @@ def parse_arguments(argv=None):
                         help="If true, run policy iteration. Otherwise, run value iteration")
     parser.add_argument('--batch_size', type=_positive_int, default=100,
                         help="Number of state regions to process per batch when computing probabilty intervals.")
-    parser.add_argument('--frs_batch_size', type=_positive_int, default=1000,
+    parser.add_argument('--frs_batch_size', type=_positive_int, default=100,
                         help="Number of state regions to process per batch when computing forward reachable sets.")
-    parser.add_argument('--num_samples', type=_positive_int, default=5000,
+    parser.add_argument('--num_samples', type=_positive_int, default=25000,
                         help="Number of samples per state-action pair.")
     parser.add_argument('--frs_num_samples', type=_positive_int, default=100,
                         help="Number of samples per state-action pair when computing forward reachable sets.")
