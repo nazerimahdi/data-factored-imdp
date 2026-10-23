@@ -6,7 +6,7 @@ import jax.numpy as jnp
 import time
 import argparse
 from typing import Optional, Tuple
-from jaxtyping import Array, UInt8, Float32
+from jaxtyping import Array, UInt8, Float64
 
 from core.abstraction.imdp.imdp import IMDP
 
@@ -22,7 +22,7 @@ def RVI_JAX(
     RND_SWEEPS: bool = False, 
     BATCH_SIZE: int = 2000, 
     policy_iteration: bool = False,
-) -> Tuple[Float32[Array, "nr_states"], UInt8[Array, "nr_states"]]:
+) -> Tuple[Float64[Array, "nr_states"], UInt8[Array, "nr_states"]]:
 
     """
     Robust value iteration for interval MDPs.
@@ -47,11 +47,11 @@ def RVI_JAX(
     #####
 
     def compute_lower_val(
-        prob_lb: Float32[Array, "nr_successors"], 
-        prob_ub: Float32[Array, "nr_successors"], 
-        successor_values: Float32[Array, "nr_successors"],
+        prob_lb: Float64[Array, "nr_successors"], 
+        prob_ub: Float64[Array, "nr_successors"], 
+        successor_values: Float64[Array, "nr_successors"],
         sort: UInt8[Array, "nr_successors"]
-    ) -> Float32:
+    ) -> Float64:
 
         """
         Compute the robust value for a given action based on the probability intervals and successor values.
@@ -83,11 +83,11 @@ def RVI_JAX(
 
     def state_policy_improvement(
         successors_slice: UInt8[Array, "nr_actions nr_successors"],
-        prob_lb_slice: Float32[Array, "nr_actions nr_successors"],
-        prob_ub_slice: Float32[Array, "nr_actions nr_successors"],
-        V: Float32[Array, "nr_states"],
+        prob_lb_slice: Float64[Array, "nr_actions nr_successors"],
+        prob_ub_slice: Float64[Array, "nr_actions nr_successors"],
+        V: Float64[Array, "nr_states"],
         sort_indices: UInt8[Array, "nr_actions nr_successors"]
-    ) -> Tuple[Float32, UInt8]:
+    ) -> Tuple[Float64, UInt8]:
 
         """
         Perform policy improvement for a given state by computing the robust values for all actions.
@@ -112,11 +112,11 @@ def RVI_JAX(
 
     def state_policy_evaluation(
         successors_slice: UInt8[Array, "nr_actions nr_successors"],
-        prob_lb_slice: Float32[Array, "nr_actions nr_successors"],
-        prob_ub_slice: Float32[Array, "nr_actions nr_successors"],
-        V: Float32[Array, "nr_states"],
+        prob_lb_slice: Float64[Array, "nr_actions nr_successors"],
+        prob_ub_slice: Float64[Array, "nr_actions nr_successors"],
+        V: Float64[Array, "nr_states"],
         sort_indices: UInt8[Array, "nr_successors"]
-    ) -> Float32:
+    ) -> Float64:
 
         """
         Perform policy evaluation for a given state by computing the robust value for the action specified by the current policy.

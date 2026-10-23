@@ -83,7 +83,7 @@ def _linear_key_dtype(number_per_dim):
         raise ValueError(
             f"Grid {np.asarray(number_per_dim).tolist()} needs int64 cell keys (max key {max_key} exceeds "
             f"int32), but JAX is configured to truncate them to int32. Call core.jax_config."
-            f"configure_jax first, or set jax.config.update('jax_explicit_x64_dtypes', 'allow')."
+            f"configure_jax first, or set jax.config.update('jax_enable_x64', True)."
         )
     logger.info(f'- Partition cell keys: int64 (dense grid {grid} = {max_key + 1:,} cells, exceeds int32)')
     return np.int64

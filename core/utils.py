@@ -1,5 +1,4 @@
 import logging
-import resource
 import sys
 
 import jax.numpy as jnp
@@ -40,21 +39,6 @@ def add_file_handler(log_dir, stamp: str = '') -> None:
         datefmt='%H:%M:%S',
     ))
     logging.getLogger().addHandler(file_handler)
-
-
-def peak_memory_mb():
-    self_usage = resource.getrusage(resource.RUSAGE_SELF)
-    child_usage = resource.getrusage(resource.RUSAGE_CHILDREN)
-
-    # ru_maxrss is in bytes on macOS and in kilobytes on Linux
-    if sys.platform == 'darwin':
-        bytes_per_unit = 1
-    else:
-        bytes_per_unit = 1024
-
-    python_mb = self_usage.ru_maxrss * bytes_per_unit / 1024 ** 2
-    children_mb = child_usage.ru_maxrss * bytes_per_unit / 1024 ** 2
-    return python_mb, children_mb
 
 
 def create_batches(data_length, batch_size):

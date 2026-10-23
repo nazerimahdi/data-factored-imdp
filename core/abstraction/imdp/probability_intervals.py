@@ -112,10 +112,10 @@ def compute_probability_intervals(args, model, partition, actions) -> list[np.nd
     logger.info(f'Union bound over {num_intervals} intervals: per interval beta = {beta_per_interval:.3e}')
     cp_lb, cp_ub = compute_cp_table(args.num_samples, beta_per_interval)
 
-    lipschitz = jnp.asarray(np.atleast_2d(model.lipschitz), dtype=jnp.float32)
+    lipschitz = jnp.asarray(np.atleast_2d(model.lipschitz), dtype=jnp.float64)
     counts_kernel = _make_counts_kernel(model.step, model.noise.sample_jax, args.num_samples,
                                         partition, lipschitz, actions.max_slice)
-    marginals = [np.zeros((num_cells, num_actions, m + 1, 2)) for m in actions.max_slice]
+    marginals = [np.zeros((num_cells, num_actions, m + 1, 2), dtype=np.float64) for m in actions.max_slice]
 
     # new samples independent of the ones that picked the FRS slice (see forward_reachability.py)
     rng = jax.random.fold_in(jax.random.PRNGKey(args.seed), 1)

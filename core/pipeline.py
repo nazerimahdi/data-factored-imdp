@@ -22,7 +22,7 @@ import numpy as np
 import benchmarks
 from core.abstraction.partition import DensePartition
 from core.jax_config import configure_jax
-from core.utils import add_file_handler, configure_logging, peak_memory_mb
+from core.utils import add_file_handler, configure_logging
 
 logger = logging.getLogger(__name__)
 
@@ -310,9 +310,6 @@ def finish(args):
 
     :param args: Argument namespace.
     '''
-
-    python_mb, children_mb = peak_memory_mb()
-    logger.info('Peak memory: Python %.1f MB, child processes (Julia) %.1f MB', python_mb, children_mb)
 
     logger.info('\n=== Run finished. Output directory: %s ===', args.output_dir)
     logger.info('====================\n')

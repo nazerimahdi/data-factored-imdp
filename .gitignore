@@ -58,3 +58,4 @@ plot_transition.py
 
 .julia
 julia
+Manifest.toml
