@@ -134,7 +134,7 @@ def export_odimdp(odimdp, partition, output_dir="julia", model_name="ODIMDP",
 
 def run_julia_synthesis(julia_dir, threads="auto"):
     script = Path(julia_dir) / "synthesis_odimdp.jl"
-    command = ["julia", f"--threads={threads}", str(script)]
+    command = ["julia", f"--threads={threads}", "--project", str(script)]
     logger.info("Running: %s", " ".join(command))
 
     process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -207,6 +207,9 @@ function load_odimdp(dir = @__DIR__)
         AllAvailableActions(ACTION_VARS),  # all actions available
         [S_INIT],
     )
+    model_memory_bytes = Base.summarysize(mdp)
+    model_memory_mib = model_memory_bytes / 1024^2
+    println("Model memory: $(round(model_memory_mib, digits=2)) MiB ($(model_memory_bytes) bytes)")
 
     # unsafe: critical set + every sink outside reach
     avoid = copy(AVOID_STATES)
