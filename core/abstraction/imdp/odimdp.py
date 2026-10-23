@@ -41,7 +41,7 @@ class ODIMDP:
         """Write the odIMDP for IntervalMDP.jl synthesis."""
         return export_odimdp(self, self.partition, output_dir, model_name, epsilon, time_horizon)
 
-    def to_imdp(self, float_dtype=np.float32) -> IMDP:
+    def to_imdp(self, float_dtype=np.float64) -> IMDP:
         """Multiply the marginals into a joint IMDP (its intervals contain the product set)."""
         dims = np.asarray(self.partition.number_per_dim)
         strides = compute_linear_strides(dims)  # row-major, matches partition.x2state

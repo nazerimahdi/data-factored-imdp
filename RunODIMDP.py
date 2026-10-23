@@ -9,7 +9,9 @@ from core.abstraction.imdp.rvi_jax import RVI_JAX
 from core.export.julia_export import read_julia_results, run_julia_synthesis
 from core.abstraction.imdp.probability_intervals import compute_probability_intervals
 from core.options import parse_arguments
-from core.pipeline import configure_run, extract_policy_inputs, finish, prepare_abstraction, report
+from core.pipeline import (
+    configure_run, extract_policy_inputs, finish, log_abstraction_storage, prepare_abstraction, report,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +53,7 @@ if __name__ == '__main__':
 
     s0 = odimdp.s_init
     t = time.time()
+    log_abstraction_storage('odIMDP', odimdp)
     if args.solver == 'julia':
         logger.info('=== odIMDP policy synthesis ===')
         run_julia_synthesis(julia_dir, threads=args.julia_threads)
@@ -59,6 +62,7 @@ if __name__ == '__main__':
     else:
         logger.info('=== IMDP policy synthesis (JAX) ===')
         imdp = odimdp.to_imdp()
+        log_abstraction_storage('IMDP', imdp)
         V, policy = solve_imdp(args, imdp, s0)
         nr_states = imdp.nr_states
     

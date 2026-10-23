@@ -219,6 +219,16 @@ def _guard(description, failures, fn, *fn_args, **fn_kwargs):
         return None
 
 
+def log_abstraction_storage(name, abstraction):
+    """Log transition and object storage measurements for an IMDP abstraction."""
+    logger.info('%s stored transitions: %s', name, f'{abstraction.transition_count():,}')
+    logger.info('%s estimated transition memory (Float64): %s bytes',
+                name, f'{abstraction.estimated_memory_bytes():,}')
+    logger.info('%s transition array storage: %s bytes', name, f'{abstraction.storage_bytes():,}')
+    logger.info('%s recursive object size (sys.getsizeof): %s bytes',
+                name, f'{abstraction.deep_size_bytes():,}')
+
+
 def report(args, stamp, model, partition, V, policy, policy_inputs, iterations=100, num_traces=10):
     '''
     Validate the synthesised policy by simulation and write the figures for this run.
