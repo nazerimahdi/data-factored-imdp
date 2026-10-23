@@ -87,3 +87,28 @@ def cm2inch(*tupl):
 def wrap_diff(diff, period, wrap):
     wrapped = (diff + period / 2) % period - period / 2
     return jnp.where(wrap, wrapped, diff)
+
+def deep_sizeof(obj, seen=None):
+    """Return the size of an object and its recursively referenced data."""
+    if seen is None:
+        seen = set()
+    obj_id = id(obj)
+    if obj_id in seen:
+        return 0
+    seen.add(obj_id)
+
+    size = sys.getsizeof(obj)
+    if isinstance(obj, np.ndarray):
+        if obj.base is not None:
+            size -= obj.nbytes
+            size += deep_sizeof(obj.base, seen)
+    elif isinstance(obj, memoryview):
+        size += deep_sizeof(obj.obj, seen)
+    elif isinstance(obj, dict):
+        size += sum(deep_sizeof(key, seen) + deep_sizeof(value, seen)
+                    for key, value in obj.items())
+    elif isinstance(obj, (list, tuple, set, frozenset)):
+        size += sum(deep_sizeof(item, seen) for item in obj)
+    elif hasattr(obj, '__dict__'):
+        size += deep_sizeof(vars(obj), seen)
+    return size

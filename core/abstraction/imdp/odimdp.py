@@ -3,6 +3,7 @@
 import numpy as np
 
 from core.abstraction.imdp.imdp import IMDP
+from core.utils import deep_sizeof
 from core.abstraction.partition import compute_linear_strides
 from core.export.julia_export import export_odimdp
 
@@ -19,6 +20,22 @@ class ODIMDP:
         self.goal_regions = np.asarray(partition.goal['bools'])
         self.critical_regions = np.asarray(partition.critical['bools'])
         self.s_init = partition.x2state(x0)[0]
+
+    def transition_count(self):
+        """Return the number of stored transition probability intervals."""
+        return sum(marginal.size // 2 for marginal in self.marginals)
+
+    def estimated_memory_bytes(self):
+        """Estimate transition storage assuming two Float64 values per interval."""
+        return self.transition_count() * 2 * 8
+
+    def storage_bytes(self):
+        """Return the bytes occupied by the stored transition probability arrays."""
+        return sum(marginal.nbytes for marginal in self.marginals)
+
+    def deep_size_bytes(self):
+        """Return the recursive sys.getsizeof measurement of this object."""
+        return deep_sizeof(self)
 
     def export_to_julia(self, output_dir="julia", model_name="ODIMDP", epsilon=1e-6, time_horizon=None):
         """Write the odIMDP for IntervalMDP.jl synthesis."""
