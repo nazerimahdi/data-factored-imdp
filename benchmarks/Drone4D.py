@@ -11,9 +11,21 @@ class Drone4D(DroneDynamics):
     def __init__(self, args):
         DroneDynamics.__init__(self, args)
 
+        # Quadratic drag coefficient on velocity (keep damping * v_max <= 1 so abs(A) stays a valid Lipschitz bound)
+        self.damping = 0.1
+
         self.plot_dimensions = [0, 2]
 
         self.set_spec()
+
+    def step(self, state, action, noise):
+        state_next = jnp.dot(self.A, state) + jnp.dot(self.B, action) + noise
+
+        # Quadratic drag opposing the current velocity
+        state_next = state_next.at[1::2].add(-self.damping * state[1::2] * jnp.abs(state[1::2]))
+        state_next = state_next.at[1::2].set(jnp.clip(state_next[1::2], self.v_min + 1e-4, self.v_max - 1e-4))
+
+        return state_next
 
     def set_spec(self):
         '''
@@ -40,14 +52,7 @@ class Drone4D(DroneDynamics):
         ], dtype=float)
 
         self.critical = np.array([
-            # # Lower wall with right-side opening
-            # [[-20.0, v_min, -7.0, v_min], [8.0, v_max, -4.0, v_max]],
-            # # Upper wall with left-side opening
-            # [[-8.0, v_min, 4.0, v_min], [20.0, v_max, 7.0, v_max]],
-            # # Lower lane obstacle
-            # [[-4.0, v_min, -14.0, v_min], [4.0, v_max, -10.0, v_max]],
-            # # Upper lane obstacle 
-            # [[-4.0, v_min, 10.0, v_min], [4.0, v_max, 14.0, v_max]],
+            [[4.5, v_min, 4.5, v_min], [5.5, v_max, 5.5, v_max]]
         ], dtype=float)
 
         self.x0 = np.array([0.01, 0.01, 0.01, 0.01])

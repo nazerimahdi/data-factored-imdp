@@ -229,6 +229,31 @@ def log_abstraction_storage(name, abstraction):
                 name, f'{abstraction.deep_size_bytes():,}')
 
 
+def save_satprob(args, model, partition, V, s0, filename='satprob.npz'):
+
+    n_states = partition.size
+
+    # Drop the absorbing state so values line up with the cell geometry
+    satprob = np.asarray(V)[:n_states]
+
+    out_path = args.output_dir / filename
+    np.savez_compressed(
+        out_path,
+        satprob=satprob,
+        centers=np.asarray(partition.regions['centers']),
+        lower_bounds=np.asarray(partition.regions['lower_bounds']),
+        upper_bounds=np.asarray(partition.regions['upper_bounds']),
+        cell_idx=np.asarray(partition.state_id2idx),
+        number_per_dim=np.asarray(partition.number_per_dim),
+        plot_dimensions=np.asarray(model.plot_dimensions),
+        x0=np.asarray(model.x0),
+        s0=s0,
+    )
+    logger.info('Satisfaction probabilities saved to %s', out_path)
+
+    return out_path
+
+
 def report(args, stamp, model, partition, V, policy, policy_inputs, iterations=100, num_traces=10):
     '''
     Validate the synthesised policy by simulation and write the figures for this run.

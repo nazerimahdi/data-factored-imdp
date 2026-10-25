@@ -147,8 +147,8 @@ class DroneDynamics:
             self.state_variables = ['x_pos', 'x_vel', 'y_pos', 'y_vel', 'z_pos', 'z_vel']
             self.wrap = jnp.array([False, False, False, False, False, False], dtype=bool)
 
-        self.v_min = -2.5
-        self.v_max = 2.5
+        self.v_min = -2.0
+        self.v_max = 2.0
 
         # Discretization step size
         self.tau = 1.0

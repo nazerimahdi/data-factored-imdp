@@ -11,6 +11,7 @@ from core.abstraction.imdp.probability_intervals import compute_probability_inte
 from core.options import parse_arguments
 from core.pipeline import (
     configure_run, extract_policy_inputs, finish, log_abstraction_storage, prepare_abstraction, report,
+    save_satprob,
 )
 
 logger = logging.getLogger(__name__)
@@ -68,6 +69,7 @@ if __name__ == '__main__':
     
     logger.info('<<< Policy synthesis done (took %.3f sec.) >>>\n', time.time() - t)
     logger.info('Value in initial state s0=%d: %.6f\n', s0, V[s0])
+    save_satprob(args, model, partition, V, s0)
 
     # %% Simulations and plots
 
