@@ -59,3 +59,4 @@ plot_transition.py
 .julia
 julia
 Manifest.toml
+plot_satprob_comparison.py
