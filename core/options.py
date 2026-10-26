@@ -47,9 +47,6 @@ def parse_arguments(argv=None):
     parser.add_argument('--gpu_rvi', action=argparse.BooleanOptionalAction, default=False,
                         help="If true, run RVI on GPU. Otherwise, run on CPU")
     
-    parser.add_argument('--solver', type=str, default='julia', choices=['julia', 'jax'],
-                        help="Solver for policy synthesis odIMDP ('julia')"
-                             "or JAX robust policy iteration on the joint IMDP ('jax')")
     parser.add_argument('--julia_threads', type=str, default='auto',
                         help="Number of threads to use")
     parser.add_argument('--policy_iteration', action=argparse.BooleanOptionalAction, default=True,

@@ -1,5 +1,5 @@
 """
-Shared run pipeline for the abstraction entrypoint (``RunODIMDP.py``).
+Shared run pipeline for the abstraction entrypoints (``RunODIMDP.py``, ``RunIMDP.py``).
 
 Both entrypoints follow the same recipe: configure the run, obtain an abstraction (either
 built from scratch or restored from a checkpoint), solve it, and turn the resulting value
@@ -220,13 +220,8 @@ def _guard(description, failures, fn, *fn_args, **fn_kwargs):
 
 
 def log_abstraction_storage(name, abstraction):
-    """Log transition and object storage measurements for an IMDP abstraction."""
-    logger.info('%s stored transitions: %s', name, f'{abstraction.transition_count():,}')
-    logger.info('%s estimated transition memory (Float64): %s bytes',
-                name, f'{abstraction.estimated_memory_bytes():,}')
-    logger.info('%s transition array storage: %s bytes', name, f'{abstraction.storage_bytes():,}')
-    logger.info('%s recursive object size (sys.getsizeof): %s bytes',
-                name, f'{abstraction.deep_size_bytes():,}')
+    size_mb = abstraction.transition_bytes() / (1024 * 1024)
+    logger.info('%s transition storage: %.2f MB', name, size_mb)
 
 
 def save_satprob(args, model, partition, V, s0, filename='satprob.npz'):

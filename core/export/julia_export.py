@@ -207,9 +207,6 @@ function load_odimdp(dir = @__DIR__)
         AllAvailableActions(ACTION_VARS),  # all actions available
         [S_INIT],
     )
-    model_memory_bytes = Base.summarysize(mdp)
-    model_memory_mib = model_memory_bytes / 1024^2
-    println("Model memory: $(round(model_memory_mib, digits=2)) MiB ($(model_memory_bytes) bytes)")
 
     # unsafe: critical set + every sink outside reach
     avoid = copy(AVOID_STATES)

@@ -73,7 +73,7 @@ def heatmap(args, stamp, idx_show, slice_values=None, partition=None, results=No
                      xticklabels=False,
                      yticklabels=False)
 
-    # Mark missing states (NaN cells from sparse partitions) with a thin X.
+    # Mark cells with no valid (non-NaN) value with a thin X.
     missing_mask = np.isnan(DF.to_numpy())
     missing_rows, missing_cols = np.where(missing_mask)
     for row, col in zip(missing_rows, missing_cols):
