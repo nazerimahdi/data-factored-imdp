@@ -124,13 +124,13 @@ def compute_joint_probability_intervals(args, model, partition, actions) -> tupl
 
     # same keys as compute_probability_intervals (see forward_reachability.py)
     rng = jax.random.fold_in(jax.random.PRNGKey(args.seed), 1)
+    # A key per state-action independent of the batch size
+    all_rngs = jax.random.split(rng, num_cells * num_actions).reshape(num_cells, num_actions, 2)
     starts, ends = create_batches(num_cells, args.batch_size)
 
     for start, end in tqdm(zip(starts, ends), total=len(starts), desc='Joint probability intervals'):
         batch_size = end - start
-        rng, batch_rng = jax.random.split(rng)  # new keys per batch
-        rngs = jax.random.split(batch_rng, batch_size * num_actions)
-        rngs = rngs.reshape(batch_size, num_actions, 2)  # one key per (cell, action)
+        rngs = all_rngs[start:end]
         action_batch = jnp.broadcast_to(all_actions, (batch_size, *all_actions.shape[1:]))
 
         inside, overlap, leaves, succ, valid = jax.device_get(counts_kernel(

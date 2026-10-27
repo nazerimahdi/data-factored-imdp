@@ -51,7 +51,7 @@ def parse_arguments(argv=None):
                         help="Number of threads to use")
     parser.add_argument('--policy_iteration', action=argparse.BooleanOptionalAction, default=True,
                         help="If true, run policy iteration. Otherwise, run value iteration")
-    parser.add_argument('--batch_size', type=_positive_int, default=100,
+    parser.add_argument('--batch_size', type=_positive_int, default=10,
                         help="Number of state regions to process per batch when computing probabilty intervals.")
     parser.add_argument('--frs_batch_size', type=_positive_int, default=100,
                         help="Number of state regions to process per batch when computing forward reachable sets.")
