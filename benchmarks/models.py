@@ -223,24 +223,24 @@ class PendulumDynamics:
 
         # Covariance of the process noise
         if args.noise_distr == 'gaussian':
-            self.noise = GaussianDistr(np.array([0.03, 0.1])**2) # From stdev to covariance
+            self.noise = GaussianDistr(np.array([0.01, 0.05])**2) # From stdev to covariance
         elif args.noise_distr == 'triangular':
-            self.noise = TriangularDistr(np.array([0.03, 0.1])) # Halfwidth
+            self.noise = TriangularDistr(np.array([0.01, 0.05])) # Halfwidth
         else:
             raise ValueError(f'Unsupported noise distribution: {args.noise_distr}. Expected "gaussian" or "triangular".')
 
         self.lipschitz = np.array([
-            [1.15, 0.1],
+            [1.0, 0.1],
             [1.5, 1.0],
         ])
 
     def step(self, state, action, noise):
 
+        new_angle = wrap_theta(state[0] + self.tau * state[1] + noise[0])
         new_velo = (1 - self.b) * state[1] + \
                    (3 * self.G / (2 * self.l) * jnp.sin(state[0])) * self.tau + \
-                   (3.0 / (self.m * self.l**2) * action[0]) * self.tau
-        new_angle = wrap_theta(state[0] + self.tau * new_velo + noise[0])
-        new_velo = new_velo + noise[1]
+                   (3.0 / (self.m * self.l**2) * action[0]) * self.tau + \
+                   noise[1]
 
         return jnp.array([new_angle, new_velo])
 
