@@ -244,7 +244,7 @@ class PendulumDynamics:
 
         return jnp.array([new_angle, new_velo])
 
-    
+
 class MountainCarDynamics:
     def __init__(self, args):
 
@@ -263,7 +263,7 @@ class MountainCarDynamics:
 
         # Covariance of the process noise
         if args.noise_distr == 'gaussian':
-            self.noise = GaussianDistr(np.array([0.005, 0.0005])**2) # From stdev to covariance
+            self.noise = GaussianDistr(np.array([0.0001, 0.00001])**2) # From stdev to covariance
         elif args.noise_distr == 'triangular':
             self.noise = TriangularDistr(np.array([0.001, 0.0001])) # Halfwidth
         else:

@@ -62,8 +62,8 @@ def _make_counts_kernel(step_fn, noise_sample_fn, num_samples, partition, lipsch
 
             # Distance from each sample center to each cell center
             dist = jnp.abs(wrap_diff(x_d[:, None] - cell_centers, period[d], wrap[d]))
-            inside = jnp.sum(dist + r_d[:, None] <= half_cell, axis=0)    # sample box fully inside cell
-            overlap = jnp.sum(dist - r_d[:, None] <= half_cell, axis=0)  # sample box overlaps cell
+            inside = jnp.sum(dist + r_d[:, None] <= half_cell, axis=0, dtype=jnp.int32)    # sample box fully inside cell
+            overlap = jnp.sum(dist - r_d[:, None] <= half_cell, axis=0, dtype=jnp.int32)  # sample box overlaps cell
 
             # sink: inflated box out of the FRS
             slice_lb = idx_lb[d] * cell_width[d] + boundary_lb[d]
@@ -82,10 +82,10 @@ def _make_counts_kernel(step_fn, noise_sample_fn, num_samples, partition, lipsch
 
             # Append sink state at index m
             inside_all.append(jnp.append(inside, 0))         # sink lower bound always zero
-            overlap_all.append(jnp.append(overlap, jnp.sum(leaves)))  # sink upper bound
+            overlap_all.append(jnp.append(overlap, jnp.sum(leaves, dtype=jnp.int32)))  # sink upper bound
             valid_all.append(jnp.append(valid, True))          
 
-        overlap_all[-1] = overlap_all[-1].at[-1].set(jnp.sum(~stays_all))  # last-dim sink: box leaves the n-d FRS
+        overlap_all[-1] = overlap_all[-1].at[-1].set(jnp.sum(~stays_all, dtype=jnp.int32))  # last-dim sink: box leaves the n-d FRS
 
         return tuple(inside_all), tuple(overlap_all), tuple(valid_all)
 
