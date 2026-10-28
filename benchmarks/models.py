@@ -33,9 +33,9 @@ class DubinsDynamics3D:
 
         # Covariance of the process noise
         if args.noise_distr == 'gaussian':
-            self.noise = GaussianDistr(np.array([0, 0, 0.1])**2) # From stdev to covariance
+            self.noise = GaussianDistr(np.array([0.05, 0.05, 0.05])**2) # From stdev to covariance
         elif args.noise_distr == 'triangular':
-            self.noise = TriangularDistr(np.array([0, 0, 0.1])) # Halfwidth
+            self.noise = TriangularDistr(np.array([0.05, 0.05, 0.05])) # Halfwidth
         else:
             raise ValueError(f'Unsupported noise distribution: {args.noise_distr}. Expected "gaussian" or "triangular".')
 
