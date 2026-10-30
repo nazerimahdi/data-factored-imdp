@@ -52,7 +52,7 @@ class Drone4D(DroneDynamics):
         ], dtype=float)
 
         self.critical = np.array([
-            [[4.5, v_min, 4.5, v_min], [5.5, v_max, 5.5, v_max]]
+            # [[4.5, v_min, 4.5, v_min], [5.5, v_max, 5.5, v_max]]
         ], dtype=float)
 
         self.x0 = np.array([0.01, 0.01, 0.01, 0.01])
